@@ -82,7 +82,7 @@ To run the local sample experience, copy `.env.example` to `.env.local`, leave t
 
 1. Create a Supabase project in the **Mumbai** region or the university-approved India region.
 2. In the SQL editor, run all eight files in `supabase/migrations/` in order. **Do not run `supabase/seed.sql` in a production project**; it contains synthetic student, staff, marks, fee and placement records.
-3. Enable Supabase email/password authentication for university-provisioned student and staff accounts. Configure verified email, a 12-character minimum password, password reset redirects, rate limits, and university-controlled SMTP. Staff must complete TOTP MFA. Parents use a one-time email link and must be provisioned against an active consent record.
+3. Enable Supabase email/password authentication for university-provisioned student and staff accounts. Configure verified email, an 8-character minimum password, password reset redirects, rate limits, and university-controlled SMTP. Staff must complete TOTP MFA. Parents use a one-time email link and must be provisioned against an active consent record.
 4. Replace the sample `staff-admin` record with the university's actual IT administrator before provisioning auth accounts. Load reviewed university data through the institution's authorized process.
 5. Copy `.env.example` to `.env.local` for local development. Use only the project URL and **anon / publishable** key in the client build. Never put the service-role or secret key in the front end.
 6. Apply the auth, database, storage and recovery settings in [production deployment](docs/production-deployment.md) before opening access to students.

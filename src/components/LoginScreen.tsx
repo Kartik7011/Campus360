@@ -430,7 +430,7 @@ export function PasswordRecoveryScreen({ onBack }: { onBack: () => void }) {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (password.length < 12) return setError('Choose a password with at least 12 characters.')
+    if (password.length < 8) return setError('Choose a password with at least 8 characters.')
     if (password !== confirmation) return setError('The passwords do not match.')
     if (!supabase) return setError('Password reset is unavailable because the application is not configured.')
     setBusy(true)
@@ -470,11 +470,11 @@ export function PasswordRecoveryScreen({ onBack }: { onBack: () => void }) {
           <form onSubmit={submit} className="mt-4 space-y-4">
             <label className="block text-sm font-medium text-slate-700">
               New password
-              <input className="form-input mt-1.5 bg-white" type="password" autoComplete="new-password" minLength={12} required value={password} onChange={(event) => setPassword(event.target.value)} />
+              <input className="form-input mt-1.5 bg-white" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(event) => setPassword(event.target.value)} />
             </label>
             <label className="block text-sm font-medium text-slate-700">
               Confirm new password
-              <input className="form-input mt-1.5 bg-white" type="password" autoComplete="new-password" minLength={12} required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
+              <input className="form-input mt-1.5 bg-white" type="password" autoComplete="new-password" minLength={8} required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
             </label>
             {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
             <button type="submit" disabled={busy} className="h-11 w-full rounded-xl bg-brand-700 text-sm font-semibold text-white disabled:opacity-50">{busy ? 'Updating…' : 'Update password'}</button>
