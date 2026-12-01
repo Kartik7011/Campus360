@@ -37,9 +37,9 @@ The full requirements are in [requirement.md](requirement.md); section 9 lists w
 
 Anyone can check a downloaded document at `/#/verify/<serial>` (the QR code links there); it shows live figures from the record, so an edited PDF won't match.
 
-## Local demo accounts (development only)
+## Local sample accounts (development only)
 
-The sample accounts below are public demo credentials. They must never be used for a real deployment. Demo mode is disabled by default and can only run in the Vite development server.
+The sample accounts below exist only in local sample mode and must never be used for a real deployment. Sample mode is off by default and can only run in the Vite development server.
 
 | Role | Email | Password |
 |---|---|---|
@@ -74,7 +74,7 @@ npm run dev
 
 Open the URL printed by Vite (usually `http://localhost:5173`). On Windows, if PowerShell blocks `npm` scripts, use `npm.cmd install` and `npm.cmd run dev`.
 
-To run the local sample experience, copy `.env.example` to `.env.local`, leave the Supabase settings blank, and set `VITE_ENABLE_DEMO_MODE=true`. Sample data is stored in this browser only. With the flag omitted or false, local development displays no demo workspace. A production app requires both Supabase settings and never permits browser-only demo authentication.
+To run the local sample experience, copy `.env.example` to `.env.local`, leave the Supabase settings blank, and set `VITE_ENABLE_DEMO_MODE=true`. Sample data is stored in this browser only. With the flag omitted or false, local development displays no sample workspace. A production app requires both Supabase settings and never permits browser-only sign-in.
 
 ## Database (Supabase)
 
@@ -127,24 +127,24 @@ src/
   ops.ts        Row changes a workflow returns, applied to state, the database and the audit log
   api.ts        Database reads and writes (Supabase)
   auth.ts       University-provisioned sign-in, password recovery and MFA
-  demoAuth.ts   Sample sign-in credentials for local development only
+  demoAuth.ts   Sample-mode sign-in for local development only
   pdf.ts        Grade sheets, receipts, hall tickets and certificates with QR verification
   data.ts       Sample records
 supabase/       Schema, row-level security, guards, audit triggers, seed data
 scripts/        Seed generator and row-level security check
 ```
 
-Workflows return the row changes they need instead of writing anywhere, so they are tested on their own (`src/domain/*.test.ts`) and the same code runs in browser demo and database modes.
+Workflows return the row changes they need instead of writing anywhere, so they are tested on their own (`src/domain/*.test.ts`) and the same code runs in local sample mode and database mode.
 
 ## Current limitations
 
 - **Sample data, not the ERP.** Records are seeded, not synced from the university ERP; the exam cell's CSV import and record corrections stand in for it. Connecting the ERP's API is needed before real use.
-- **Payments are disabled in production.** The portal displays fee records but cannot initiate a payment or send a refund. The local demo payment simulation cannot be called through production RLS.
+- **Payments are disabled in production.** The portal displays fee records but cannot initiate a payment or send a refund. The local sample-mode payment simulation cannot be called through production RLS.
 - **In-app notifications only.** Email, SMS and push need the university's messaging providers.
 - **Not tuned for 40,000 students yet.** Remote reads now page through responses rather than silently stopping at 10,000 rows, but authorized staff collections are still materialized in browser memory. Collection-specific server-side paging/search and load testing remain required before full scale.
 - **Account provisioning and email delivery** must be operated by university IT. Students/staff sign in with provisioned email/password accounts; staff also use TOTP MFA. Parents use a provisioned one-time email link.
 - **Not built:** Hindi, DigiLocker/APAAR integration, malware scanning of uploads, invigilator QR app, monitoring and alerting, a separate staging environment.
-- Browser-only demo mode is explicitly opt-in in local development, keeps sample data in the browser and never stores original upload files. It is for trying the app with sample data only.
+- Local sample mode is explicitly opt-in in local development, keeps sample data in the browser and never stores original upload files. It is for trying the app with sample data only.
 - Meaning-based skill matching downloads a 23 MB model once; its 0.75 threshold still needs calibrating on labelled examples.
 
 ## Production release gates
