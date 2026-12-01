@@ -82,10 +82,19 @@ To run the local sample experience, copy `.env.example` to `.env.local`, leave t
 
 1. Create a Supabase project in the **Mumbai** region or the university-approved India region.
 2. In the SQL editor, run all eight files in `supabase/migrations/` in order. **Do not run `supabase/seed.sql` in a production project**; it contains synthetic student, staff, marks, fee and placement records.
-3. Enable Supabase email/password authentication for university-provisioned student and staff accounts. Configure verified email, an 8-character minimum password, password reset redirects, rate limits, and university-controlled SMTP. Staff must complete TOTP MFA. Parents use a one-time email link and must be provisioned against an active consent record.
+3. Enable Supabase email/password authentication for university-provisioned student and staff accounts and turn **off** "Allow new users to sign up". Configure verified email, an 8-character minimum password, password reset redirects, rate limits, and university-controlled SMTP. Staff must complete TOTP MFA. Parents use a one-time email link and must be provisioned against an active consent record.
 4. Replace the sample `staff-admin` record with the university's actual IT administrator before provisioning auth accounts. Load reviewed university data through the institution's authorized process.
 5. Copy `.env.example` to `.env.local` for local development. Use only the project URL and **anon / publishable** key in the client build. Never put the service-role or secret key in the front end.
 6. Apply the auth, database, storage and recovery settings in [production deployment](docs/production-deployment.md) before opening access to students.
+
+### Adding accounts
+
+Public sign-up is off. The IT administrator adds student and staff accounts from **Staff workspace → Add users**: paste emails (or load a CSV with an email column) and set one default password. Each email must match a student or staff record. Everyone added this way must choose their own password at first sign-in. The work is done by the `admin-create-users` Edge Function, which checks that the caller is the IT administrator signed in with two-step verification. Deploy it once per project:
+
+```bash
+npx supabase login
+npx supabase functions deploy admin-create-users --project-ref <project-ref>
+```
 
 ### Upgrading a project set up with migrations 001–004
 
@@ -130,7 +139,7 @@ src/
   sampleAuth.ts Sample-mode sign-in for local development only
   pdf.ts        Grade sheets, receipts, hall tickets and certificates with QR verification
   data.ts       Sample records
-supabase/       Schema, row-level security, guards, audit triggers, seed data
+supabase/       Schema, row-level security, guards, audit triggers, seed data, admin-create-users function
 scripts/        Seed generator and row-level security check
 ```
 

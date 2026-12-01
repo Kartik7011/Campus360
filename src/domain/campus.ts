@@ -302,6 +302,13 @@ export function toCsv(rows: Record<string, unknown>[]) {
   )
 }
 
+// Pulls email addresses out of a pasted list or a CSV (one per line, or an email column); other cells are ignored.
+export function parseEmailList(text: string): { emails: string[]; invalid: string[] } {
+  const tokens = text.split(/[\s,;"]+/).map((token) => token.trim().toLowerCase()).filter((token) => token.includes('@'))
+  const valid = tokens.filter((token) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(token))
+  return { emails: [...new Set(valid)], invalid: [...new Set(tokens.filter((token) => !valid.includes(token)))] }
+}
+
 // minimal RFC 4180 parser: quoted fields, escaped quotes, commas and newlines inside quotes
 export function parseCsv(text: string): Record<string, string>[] {
   const rows: string[][] = []

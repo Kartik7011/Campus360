@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Upload } from 'lucide-react'
+import { createUsers, type CreatedUser } from '../../auth'
 import { Button, Callout, Card, DataTable, Field, StatusBadge, Tabs } from '../../components/ui'
-import { mentorWarnings } from '../../domain/campus'
+import { mentorWarnings, parseEmailList } from '../../domain/campus'
 import { attendancePercent, courseTitle } from '../../domain/exams'
 import { notify } from '../../domain/notify'
 import { patch, today, uid, upsert } from '../../ops'
@@ -447,7 +449,7 @@ function NoDuesDesk() {
 }
 
 export function AdminDesk() {
-  const [tab, setTab] = useState<'users' | 'notices' | 'log'>('users')
+  const [tab, setTab] = useState<'users' | 'add' | 'notices' | 'log'>('users')
   return (
     <div className="space-y-6">
       <Tabs
@@ -456,13 +458,134 @@ export function AdminDesk() {
         onChange={setTab}
         tabs={[
           { key: 'users', label: 'Staff accounts' },
+          { key: 'add', label: 'Add users' },
           { key: 'notices', label: 'Notices' },
           { key: 'log', label: 'Change log' },
         ]}
       />
       {tab === 'users' && <UsersAndRoles />}
+      {tab === 'add' && <AddUsers />}
       {tab === 'notices' && <NoticesManager />}
       {tab === 'log' && <ChangeLog />}
     </div>
+  )
+}
+
+const resultLabels: Record<CreatedUser['status'], { label: string; tone: 'green' | 'slate' | 'amber' | 'red' }> = {
+  created: { label: 'Created', tone: 'green' },
+  exists: { label: 'Already exists', tone: 'slate' },
+  no_record: { label: 'No record', tone: 'amber' },
+  parent: { label: 'Parent', tone: 'amber' },
+  invalid: { label: 'Invalid', tone: 'red' },
+  error: { label: 'Failed', tone: 'red' },
+}
+
+// Public sign-up is off; the IT administrator adds student and staff accounts here, many at once.
+function AddUsers() {
+  const { remote } = useCampus()
+  const [list, setList] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [results, setResults] = useState<CreatedUser[]>([])
+  const { emails, invalid } = parseEmailList(list)
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (!emails.length) return setError('Add at least one email address.')
+    if (emails.length > 500) return setError('Add at most 500 users at a time.')
+    if (password.length < 8) return setError('The default password needs at least 8 characters.')
+    setBusy(true)
+    setError('')
+    try {
+      setResults(await createUsers(emails, password))
+      setPassword('')
+    } catch (reason) {
+      setError((reason as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!remote)
+    return (
+      <Card title="Add users">
+        <Callout>Adding sign-in accounts needs the university database. It is not available in local sample mode.</Callout>
+      </Card>
+    )
+
+  const created = results.filter((row) => row.status === 'created').length
+  return (
+    <Card
+      title="Add users"
+      description="Create sign-in accounts for students and staff who already have a record. Everyone gets the default password below and must choose their own at first sign-in."
+    >
+      <form onSubmit={submit} className="space-y-4">
+        <Field
+          label="Email addresses"
+          hint="One per line, or paste a CSV with an email column. Each must match a student or staff record."
+        >
+          <textarea
+            className="form-input min-h-[160px] font-mono text-xs"
+            value={list}
+            onChange={(event) => setList(event.target.value)}
+            placeholder={'student1@galgotiasuniversity.ac.in\nstudent2@galgotiasuniversity.ac.in'}
+          />
+        </Field>
+        <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+          <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-2 rounded-xl bg-white px-3 font-semibold text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50">
+            <Upload size={14} /> Load CSV
+            <input
+              type="file"
+              accept=".csv,.txt"
+              className="sr-only"
+              onChange={async (event) => {
+                const file = event.target.files?.[0]
+                if (file) setList(await file.text())
+                event.target.value = ''
+              }}
+            />
+          </label>
+          <span>
+            {emails.length} address{emails.length === 1 ? '' : 'es'} found
+            {invalid.length > 0 && ` · ${invalid.length} not valid: ${invalid.slice(0, 3).join(', ')}`}
+          </span>
+        </div>
+        <Field label="Default password" hint="At least 8 characters. Share it privately; each person replaces it at first sign-in.">
+          <input
+            className="form-input"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </Field>
+        {error && <Callout tone="error">{error}</Callout>}
+        <Button type="submit" disabled={busy || !emails.length}>
+          {busy ? 'Creating accounts…' : `Create ${emails.length || ''} account${emails.length === 1 ? '' : 's'}`}
+        </Button>
+      </form>
+      {results.length > 0 && (
+        <div className="mt-6 space-y-3">
+          <Callout tone={created ? 'ok' : 'warn'}>
+            {created} of {results.length} account{results.length === 1 ? '' : 's'} created.
+          </Callout>
+          <DataTable
+            rows={results}
+            rowKey={(row) => row.email}
+            empty="No results."
+            columns={[
+              { label: 'Email', render: (row) => <span className="break-all">{row.email}</span> },
+              {
+                label: 'Result',
+                render: (row) => <StatusBadge tone={resultLabels[row.status].tone}>{resultLabels[row.status].label}</StatusBadge>,
+              },
+              { label: 'Note', render: (row) => row.message ?? '' },
+            ]}
+          />
+        </div>
+      )}
+    </Card>
   )
 }

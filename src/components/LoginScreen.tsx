@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { BellRing, BriefcaseBusiness, Eye, EyeOff, GraduationCap } from 'lucide-react'
 import {
   mfaLevel,
+  mustChangePassword,
   sendParentSignInLink,
   sendPasswordReset,
   signInRemote,
@@ -88,6 +89,10 @@ export function LoginScreen({
       return setError(
         `This is a ${roleLabels[session.role].toLowerCase()} account. Use the ${roleLabels[session.role]} tab.`,
       )
+    }
+    if (supabase && (await mustChangePassword())) {
+      window.location.assign('/?password-recovery=1&first-sign-in=1')
+      return
     }
     if (supabase && session.role === 'staff') {
       try {
@@ -415,6 +420,7 @@ export function PasswordRecoveryScreen({ onBack }: { onBack: () => void }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [complete, setComplete] = useState(false)
+  const firstSignIn = new URLSearchParams(window.location.search).get('first-sign-in') === '1'
 
   useEffect(() => {
     if (!supabase) return setHasSession(false)
@@ -436,7 +442,7 @@ export function PasswordRecoveryScreen({ onBack }: { onBack: () => void }) {
     setBusy(true)
     setError('')
     try {
-      const { error: updateError } = await supabase.auth.updateUser({ password })
+      const { error: updateError } = await supabase.auth.updateUser({ password, data: { must_change_password: false } })
       if (updateError) throw updateError
       await supabase.auth.signOut()
       setComplete(true)
@@ -452,8 +458,13 @@ export function PasswordRecoveryScreen({ onBack }: { onBack: () => void }) {
       <section className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-card sm:p-8">
         <Logo />
         <h1 className="mt-6 font-display text-2xl font-semibold text-slate-950">
-          {complete ? 'Password updated' : 'Reset your password'}
+          {complete ? 'Password updated' : firstSignIn ? 'Choose your own password' : 'Reset your password'}
         </h1>
+        {firstSignIn && !complete && (
+          <p className="mt-2 text-sm leading-6 text-slate-600">
+            Your account was set up with a temporary password. Replace it to continue.
+          </p>
+        )}
         {complete ? (
           <div className="mt-4 space-y-4">
             <p className="text-sm leading-6 text-slate-600">Your password has been changed. Sign in with your new password.</p>

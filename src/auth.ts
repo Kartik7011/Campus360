@@ -23,6 +23,28 @@ export async function sendPasswordReset(email: string) {
   if (error) throw new Error(error.message)
 }
 
+export type CreatedUser = {
+  email: string
+  status: 'created' | 'exists' | 'no_record' | 'parent' | 'invalid' | 'error'
+  message?: string
+}
+
+// Runs on the server (supabase/functions/admin-create-users); it checks the caller is the IT administrator with MFA.
+export async function createUsers(emails: string[], password: string): Promise<CreatedUser[]> {
+  const { data, error } = await supabase!.functions.invoke('admin-create-users', { body: { emails, password } })
+  if (error) {
+    const detail = await (error as { context?: Response }).context?.json?.().catch(() => null)
+    throw new Error(detail?.error ?? error.message)
+  }
+  return data.results
+}
+
+// Accounts added in bulk start with a shared password and must replace it before using the app.
+export async function mustChangePassword() {
+  const { data } = await supabase!.auth.getUser()
+  return data.user?.user_metadata?.must_change_password === true
+}
+
 // The role comes from the profiles table, which a user can read but not change.
 async function sessionFromProfile(userId: string): Promise<Session | null> {
   const { data, error } = await supabase!
@@ -57,7 +79,11 @@ export async function restoreRemoteSession(): Promise<{ session: Session; needsM
   const { data } = await supabase!.auth.getSession()
   if (!data.session) return null
   const session = await sessionFromProfile(data.session.user.id)
-  if (!session || !hasAllowedSignInMethod(data.session.access_token, session.role)) {
+  if (
+    !session ||
+    !hasAllowedSignInMethod(data.session.access_token, session.role) ||
+    data.session.user.user_metadata?.must_change_password === true
+  ) {
     await supabase!.auth.signOut()
     return null
   }

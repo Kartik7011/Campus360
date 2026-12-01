@@ -1,6 +1,6 @@
 import { applyOps } from '../ops'
 import { seedData } from '../data'
-import { applyToOpening, mentorWarnings, noticeVisibleTo, parseCsv, ticketOverdue, toCsv } from './campus'
+import { applyToOpening, mentorWarnings, noticeVisibleTo, parseCsv, parseEmailList, ticketOverdue, toCsv } from './campus'
 import { changeMarks, declareResults, gradeFor } from './results'
 
 const NOW = new Date('2026-10-26T12:00:00Z')
@@ -132,5 +132,12 @@ describe('CSV', () => {
   it('round-trips quotes, commas and newlines', () => {
     const rows = [{ name: 'Rao, Sunita', note: 'said "hi"\nthen left' }]
     expect(parseCsv(toCsv(rows))).toEqual(rows)
+  })
+})
+
+describe('email list', () => {
+  it('reads pasted lines and CSV rows, lower-cases, removes duplicates and flags bad addresses', () => {
+    const text = 'name,email\n"Rao, Sunita",Sunita@Uni.ac.in\nsunita@uni.ac.in; ravi@uni.ac.in\nbroken@\n'
+    expect(parseEmailList(text)).toEqual({ emails: ['sunita@uni.ac.in', 'ravi@uni.ac.in'], invalid: ['broken@'] })
   })
 })
