@@ -22,7 +22,7 @@ import { CampusContext, type Campus } from './store'
 import { supabase } from './supabase'
 import type { AppData, Payment, ResumeSample, UploadedFile, ViewKey } from './types'
 
-const demoMode = import.meta.env.DEV && import.meta.env.VITE_ENABLE_SAMPLE_MODE === 'true'
+const sampleMode = import.meta.env.DEV && import.meta.env.VITE_ENABLE_SAMPLE_MODE === 'true'
 const STORAGE_KEY = 'campus360-data'
 const SESSION_KEY = 'campus360-session'
 const ACTIVE_KEY = 'campus360-last-active'
@@ -59,7 +59,7 @@ export default function App() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  if (!remote && !demoMode) return <ConfigurationRequired />
+  if (!remote && !sampleMode) return <ConfigurationRequired />
   if (passwordRecovery && remote)
     return (
       <PasswordRecoveryScreen
@@ -71,21 +71,21 @@ export default function App() {
         }}
       />
     )
-  return serial ? (demoMode ? <DemoVerify serial={serial} /> : <Verify serial={serial} data={null} />) : <SignedInApp />
+  return serial ? (sampleMode ? <SampleVerify serial={serial} /> : <Verify serial={serial} data={null} />) : <SignedInApp />
 }
 
-function DemoVerify({ serial }: { serial: string }) {
+function SampleVerify({ serial }: { serial: string }) {
   const [data, setData] = useState<AppData | null>(null)
   useEffect(() => {
     if (import.meta.env.DEV && import.meta.env.VITE_ENABLE_SAMPLE_MODE === 'true')
-      void import('./demoData').then(({ loadAppData }) => setData(loadAppData()))
+      void import('./sampleData').then(({ loadAppData }) => setData(loadAppData()))
   }, [])
   return data ? <Verify serial={serial} data={data} /> : <FullPageMessage title="Loading document record…" busy />
 }
 
 function SignedInApp() {
   const [data, setData] = useState<AppData | null>(null)
-  const [session, setSession] = useState<Session | null>(() => (remote || !demoMode ? null : loadSession()))
+  const [session, setSession] = useState<Session | null>(() => (remote || !sampleMode ? null : loadSession()))
   const [pendingMfaSession, setPendingMfaSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -122,7 +122,7 @@ function SignedInApp() {
 
   useEffect(() => {
     if (import.meta.env.DEV && import.meta.env.VITE_ENABLE_SAMPLE_MODE === 'true')
-      void import('./demoData').then(({ loadAppData }) => {
+      void import('./sampleData').then(({ loadAppData }) => {
         setData(loadAppData())
         setLoading(false)
       })
@@ -133,7 +133,7 @@ function SignedInApp() {
   }, [session, loadData])
 
   useEffect(() => {
-    if (demoMode && data) {
+    if (sampleMode && data) {
       try {
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
       } catch {
@@ -143,7 +143,7 @@ function SignedInApp() {
   }, [data])
 
   useEffect(() => {
-    if (remote || !demoMode) return
+    if (remote || !sampleMode) return
     if (session) window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(session))
     else window.sessionStorage.removeItem(SESSION_KEY)
   }, [session])

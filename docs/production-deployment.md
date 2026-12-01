@@ -33,9 +33,9 @@ Use immutable image tags and pin the base image digests in the institution's rel
 
 - Confirm production account-provisioning and password reset settings, redirect origins, parent OTP delivery, and staff MFA enrollment with real university accounts.
 - Verify the migration chain and role behavior in staging. Confirm that parents cannot see placement, resumes, private requests, or other students; staff roles see only their office queues; files are readable only by the student and the responsible office.
-- Check that the production build has no sample names or demo passwords and that payment initiation remains disabled. The test `pay_charges()` RPC is revoked from client roles; approved payments and refunds need a separately reviewed provider integration.
+- Check that the production build has no sample names or sample passwords and that payment initiation remains disabled. The test `pay_charges()` RPC is revoked from client roles; approved payments and refunds need a separately reviewed provider integration.
 - Validate manual data-load reconciliation and record corrections against the university source. The static app is not an ERP replacement or an automatic source of truth.
 - Configure monitoring, alert ownership, staging, security/VAPT review, accessibility review, incident response, and restore drills.
 - Run a representative 40,000-student load test. Current staff screens page through network response windows but still load whole authorized collections into browser memory; do not promise full-campus scale until those screens use server-side filters and pagination.
 
-Do not put real student records into the demo project, sample seed, or local browser mode.
+Do not put real student records into the sample seed or local sample mode.

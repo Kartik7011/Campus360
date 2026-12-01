@@ -1,4 +1,4 @@
-import { loadAppData, STORAGE_KEY } from './demoData'
+import { loadAppData, STORAGE_KEY } from './sampleData'
 import { seedData } from './data'
 
 describe('loadAppData', () => {
