@@ -66,6 +66,7 @@ export default function App() {
         onBack={() => {
           const url = new URL(window.location.href)
           url.searchParams.delete('password-recovery')
+          url.searchParams.delete('first-sign-in')
           window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`)
           setPasswordRecovery(false)
         }}
@@ -275,6 +276,8 @@ function SignedInApp() {
         accounts={data ?? { students: [], staff: [], consents: [] }}
         pendingMfaSession={pendingMfaSession}
         onLogin={(next) => {
+          // a fresh sign-in starts the inactivity clock; the stored time may be left over from an older session
+          window.localStorage.setItem(ACTIVE_KEY, String(Date.now()))
           setPendingMfaSession(null)
           setSession(next)
           setActiveView(next.role === 'staff' ? 'admin' : next.role === 'parent' ? 'results' : 'dashboard')
