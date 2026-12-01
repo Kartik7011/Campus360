@@ -22,7 +22,7 @@ import { CampusContext, type Campus } from './store'
 import { supabase } from './supabase'
 import type { AppData, Payment, ResumeSample, UploadedFile, ViewKey } from './types'
 
-const demoMode = import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_MODE === 'true'
+const demoMode = import.meta.env.DEV && import.meta.env.VITE_ENABLE_SAMPLE_MODE === 'true'
 const STORAGE_KEY = 'campus360-data'
 const SESSION_KEY = 'campus360-session'
 const ACTIVE_KEY = 'campus360-last-active'
@@ -77,7 +77,7 @@ export default function App() {
 function DemoVerify({ serial }: { serial: string }) {
   const [data, setData] = useState<AppData | null>(null)
   useEffect(() => {
-    if (import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_MODE === 'true')
+    if (import.meta.env.DEV && import.meta.env.VITE_ENABLE_SAMPLE_MODE === 'true')
       void import('./demoData').then(({ loadAppData }) => setData(loadAppData()))
   }, [])
   return data ? <Verify serial={serial} data={data} /> : <FullPageMessage title="Loading document record…" busy />
@@ -121,7 +121,7 @@ function SignedInApp() {
   }, [])
 
   useEffect(() => {
-    if (import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_MODE === 'true')
+    if (import.meta.env.DEV && import.meta.env.VITE_ENABLE_SAMPLE_MODE === 'true')
       void import('./demoData').then(({ loadAppData }) => {
         setData(loadAppData())
         setLoading(false)

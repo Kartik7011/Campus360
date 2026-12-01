@@ -10,7 +10,7 @@ const studentPasswords: Record<string, string> = {
 
 type Accounts = Pick<AppData, 'students' | 'staff' | 'consents'>
 
-// Demo credentials are intentionally confined to the opt-in local development mode.
+// Sample credentials are intentionally confined to the opt-in local development mode.
 export function signInLocal(email: string, password: string, data: Accounts): Session | null {
   const id = email.trim().toLowerCase()
   const staff = data.staff.find((item) => item.email.toLowerCase() === id)

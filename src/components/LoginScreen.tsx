@@ -74,8 +74,8 @@ export function LoginScreen({
     try {
       setBusy(true)
       if (supabase) session = await signInRemote(email, password)
-      else if (import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_MODE === 'true')
-        session = (await import('../demoAuth')).signInLocal(email, password, accounts)
+      else if (import.meta.env.DEV && import.meta.env.VITE_ENABLE_SAMPLE_MODE === 'true')
+        session = (await import('../sampleAuth')).signInLocal(email, password, accounts)
       else return setError('Sign-in is unavailable because the application is not configured.')
     } catch {
       return setError('Could not reach the server. Check your connection and try again.')

@@ -74,7 +74,7 @@ npm run dev
 
 Open the URL printed by Vite (usually `http://localhost:5173`). On Windows, if PowerShell blocks `npm` scripts, use `npm.cmd install` and `npm.cmd run dev`.
 
-To run the local sample experience, copy `.env.example` to `.env.local`, leave the Supabase settings blank, and set `VITE_ENABLE_DEMO_MODE=true`. Sample data is stored in this browser only. With the flag omitted or false, local development displays no sample workspace. A production app requires both Supabase settings and never permits browser-only sign-in.
+To run the local sample experience, copy `.env.example` to `.env.local`, leave the Supabase settings blank, and set `VITE_ENABLE_SAMPLE_MODE=true`. Sample data is stored in this browser only. With the flag omitted or false, local development displays no sample workspace. A production app requires both Supabase settings and never permits browser-only sign-in.
 
 ## Database (Supabase)
 
@@ -127,7 +127,7 @@ src/
   ops.ts        Row changes a workflow returns, applied to state, the database and the audit log
   api.ts        Database reads and writes (Supabase)
   auth.ts       University-provisioned sign-in, password recovery and MFA
-  demoAuth.ts   Sample-mode sign-in for local development only
+  sampleAuth.ts Sample-mode sign-in for local development only
   pdf.ts        Grade sheets, receipts, hall tickets and certificates with QR verification
   data.ts       Sample records
 supabase/       Schema, row-level security, guards, audit triggers, seed data

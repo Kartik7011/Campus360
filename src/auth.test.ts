@@ -1,4 +1,4 @@
-import { signInLocal as signIn } from './demoAuth'
+import { signInLocal as signIn } from './sampleAuth'
 import { seedData } from './data'
 
 describe('signInLocal', () => {
